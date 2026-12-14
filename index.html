@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>每日農民曆・紫微靈數與專屬水晶穿搭</title>
-  <!-- 引入精準國農曆與八字演算法庫 -->
+  <title>每日農民曆・紫微靈數、星座塔羅與水晶穿搭</title>
   <script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.6.12/lunar.min.js"></script>
   <style>
     :root {
@@ -13,6 +12,8 @@
       --primary: #5c4033;
       --accent: #b8860b;
       --accent-soft: #fdf8eb;
+      --purple: #4a3563;
+      --purple-soft: #f5f1fa;
       --text: #2c2520;
       --muted: #786e65;
       --border: #e5dfd5;
@@ -23,9 +24,9 @@
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; line-height: 1.55; }
-    .container { max-width: 760px; margin: 0 auto; padding-bottom: 40px; }
+    .container { max-width: 780px; margin: 0 auto; padding-bottom: 44px; }
     header { text-align: center; padding: 14px 8px 18px; }
-    header h1 { margin: 0; font-size: 1.45rem; color: var(--primary); letter-spacing: 1px; }
+    header h1 { margin: 0; font-size: 1.42rem; color: var(--primary); letter-spacing: 1px; }
     header p { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
 
     .card {
@@ -46,15 +47,22 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     .badge {
       font-size: 0.75rem;
       background: var(--accent-soft);
       color: var(--accent);
       border: 1px solid #ebd9a7;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-weight: 600;
+    }
+    .badge-purple {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid #d5c7e8;
     }
 
     /* 今日農民曆區塊 */
@@ -107,7 +115,7 @@
       border-color: var(--primary);
     }
     .profile-chip .del-btn {
-      background: rgba(0,0,0,0.12);
+      background: rgba(0,0,0,0.14);
       border: none;
       color: inherit;
       border-radius: 50%;
@@ -145,7 +153,16 @@
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-save { background: var(--accent); color: #fff; }
-    .btn-save:disabled { background: #ccc4b8; cursor: not-allowed; }
+    .btn-tarot {
+      background: var(--purple);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
 
     /* 今日幸運穿搭卡片 */
@@ -166,6 +183,63 @@
       margin-right: 6px;
       border: 1px solid rgba(0,0,0,0.2);
     }
+
+    /* 星座運勢樣式 */
+    .zodiac-scores {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    @media (max-width: 520px) { .zodiac-scores { grid-template-columns: repeat(2, 1fr); } }
+    .z-score-item {
+      background: #fcfaf5;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .z-score-label { font-size: 0.78rem; color: var(--muted); }
+    .z-score-stars { color: #d49b00; font-size: 0.9rem; letter-spacing: 1px; margin-top: 2px; font-weight: 700; }
+
+    /* 塔羅牌五項運勢網格 */
+    .tarot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 560px) { .tarot-grid { grid-template-columns: 1fr; } }
+    .tarot-item {
+      background: var(--purple-soft);
+      border: 1px solid #dfd3ee;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .tarot-item.overall {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #f6f0fc 0%, #fdf9f0 100%);
+      border: 1.5px solid #cbb6e3;
+    }
+    .tarot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+    .tarot-topic { font-weight: 700; color: var(--purple); font-size: 0.95rem; }
+    .tarot-card-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #fff;
+      border: 1px solid #d5c7e8;
+      color: var(--purple);
+    }
+    .tarot-card-name.rev { color: #9c2b2b; border-color: #e6bcbc; background: #fff8f8; }
+    .tarot-desc { font-size: 0.88rem; color: var(--text); margin: 0; }
 
     /* 五行能量條 */
     .wuxing-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0; text-align: center; }
@@ -229,8 +303,8 @@
 <body>
 <div class="container">
   <header>
-    <h1>每日農民曆・命理與水晶能量</h1>
-    <p>本機獨立儲存（最多 4 位親友）・開啟即看今日宜忌與專屬幸運穿搭</p>
+    <h1>每日農民曆・命理星座與塔羅能量</h1>
+    <p>本機獨立儲存（最多 4 位親友）・開啟即看今日宜忌、星座塔羅與專屬穿搭</p>
   </header>
 
   <!-- 1. 今日農民曆（開啟頁面立即顯示） -->
@@ -242,565 +316,4 @@
     <div class="almanac-top">
       <div>
         <div class="solar-date" id="today-solar">--</div>
-        <div class="lunar-date" id="today-lunar">--</div>
-      </div>
-      <div class="day-pillar" id="today-pillars">--</div>
-    </div>
-    <div class="yi-ji-grid">
-      <div class="box-yi">
-        <strong>【今日宜】</strong>
-        <div class="tag-list" id="today-yi">--</div>
-      </div>
-      <div class="box-ji">
-        <strong>【今日忌 / 不宜】</strong>
-        <div class="tag-list" id="today-ji">--</div>
-      </div>
-    </div>
-    <div class="auspicious-hours">
-      <strong>⏰ 今日吉時：</strong>
-      <span id="today-jishi">--</span>
-    </div>
-  </section>
-
-  <!-- 2. 生辰八字輸入與本機儲存（上限 4 組） -->
-  <section class="card">
-    <div class="card-title">
-      <span>👤 個人生辰八字與本機名單</span>
-      <span class="badge" id="slot-counter">已儲存 0 / 4 人</span>
-    </div>
-
-    <div class="saved-profiles" id="saved-list"></div>
-
-    <div class="form-grid">
-      <div class="form-group">
-        <label for="inp-name">姓名 / 暱稱（儲存用）</label>
-        <input type="text" id="inp-name" placeholder="例如：許老師、大寶" maxlength="12" />
-      </div>
-      <div class="form-group">
-        <label for="inp-gender">性別</label>
-        <select id="inp-gender">
-          <option value="男">男（乾造）</option>
-          <option value="女">女（坤造）</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="inp-cal-type">曆法選擇</label>
-        <select id="inp-cal-type">
-          <option value="solar">國曆（西元）</option>
-          <option value="lunar">農曆（陰曆）</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="inp-date">出生年月日</label>
-        <input type="date" id="inp-date" value="1982-03-30" min="1920-01-01" max="2035-12-31" />
-      </div>
-      <div class="form-group">
-        <label for="inp-hour">出生時辰</label>
-        <select id="inp-hour">
-          <option value="0">子時（23:00–00:59）</option>
-          <option value="2">丑時（01:00–02:59）</option>
-          <option value="4">寅時（03:00–04:59）</option>
-          <option value="6">卯時（05:00–06:59）</option>
-          <option value="8">辰時（07:00–08:59）</option>
-          <option value="10" selected>巳時（09:00–10:59）</option>
-          <option value="12">午時（11:00–12:59）</option>
-          <option value="14">未時（13:00–14:59）</option>
-          <option value="16">申時（15:00–16:59）</option>
-          <option value="18">酉時（17:00–18:59）</option>
-          <option value="20">戌時（19:00–20:59）</option>
-          <option value="22">亥時（21:00–22:59）</option>
-        </select>
-      </div>
-      <div class="form-group" id="leap-wrap" style="display:none;">
-        <label for="inp-leap">農曆閏月設定</label>
-        <select id="inp-leap">
-          <option value="0">平月（非閏月）</option>
-          <option value="1">閏月</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="btn-row">
-      <button class="btn btn-primary" onclick="analyzeCurrent(false)">立即排盤解說</button>
-      <button class="btn btn-save" id="btn-save" onclick="analyzeCurrent(true)">儲存並排盤</button>
-    </div>
-    <div class="hint">※ 資料僅儲存在此手機瀏覽器本機中，其他手機開啟連結無法看到您的紀錄；單一手機最多儲存 4 人（可隨時刪除替換）。</div>
-  </section>
-
-  <!-- 結果呈現區 -->
-  <div id="result-area" class="hidden">
-    <!-- 3. 今日專屬幸運穿搭與水晶 -->
-    <section class="card" style="border: 2px solid #d4af37;">
-      <div class="card-title">
-        <span>✨ <span id="res-title-name">您</span>的「今日」幸運穿搭與水晶</span>
-        <span class="badge" id="today-luck-elem">今日能量</span>
-      </div>
-      <p class="section-p" id="daily-luck-reason"></p>
-      <div class="daily-luck-grid">
-        <div class="luck-box">
-          <strong>👕 今日幸運色穿搭</strong>
-          <div style="margin-top:6px; font-size:0.92rem;">
-            <div>上衣顏色：<span id="luck-top"></span></div>
-            <div style="margin-top:4px;">褲子 / 下著：<span id="luck-bottom"></span></div>
-          </div>
-        </div>
-        <div class="luck-box">
-          <strong>🔮 今日最適合配戴水晶</strong>
-          <div style="margin-top:6px;" id="luck-daily-crystal"></div>
-          <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;" id="luck-hand-tip"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. 生命靈數與八字缺補水晶 -->
-    <section class="card">
-      <div class="card-title">
-        <span>🔢 生命靈數與本命五行水晶配置</span>
-        <span class="badge" id="life-num-badge">主命數 -</span>
-      </div>
-      <p class="section-p" id="life-num-desc"></p>
-
-      <div style="margin-top:12px; font-weight:700; font-size:0.92rem; color:var(--primary);">四柱八字與五行分布（<span id="bazi-text"></span>）</div>
-      <div class="wuxing-bars" id="wuxing-bars"></div>
-      <p class="section-p" id="wuxing-advice"></p>
-      <div style="margin-top:8px;">
-        <strong style="font-size:0.9rem; color:var(--primary);">💎 本命長期適合水晶：</strong>
-        <div id="base-crystals" style="margin-top:4px;"></div>
-      </div>
-    </section>
-
-    <!-- 5. 紫微斗數命盤 -->
-    <section class="card">
-      <div class="card-title">
-        <span>🌌 紫微斗數命盤與主星解析</span>
-        <span class="badge" id="zw-ming-badge">命宮主星</span>
-      </div>
-      <p class="section-p" id="zw-summary"></p>
-      <div class="ziwei-grid" id="ziwei-board"></div>
-    </section>
-  </div>
-</div>
-
-<script>
-  const STORAGE_KEY = "bazi_ziwei_profiles_v1";
-  const MAX_PROFILES = 4;
-  let activeProfileId = null;
-
-  // 五行對照表
-  const GAN_WX = { "甲":"木","乙":"木","丙":"火","丁":"火","戊":"土","己":"土","庚":"金","辛":"金","壬":"水","癸":"水" };
-  const ZHI_WX = { "子":"水","丑":"土","寅":"木","卯":"木","辰":"土","巳":"火","午":"火","未":"土","申":"申" };
-  ZHI_WX["申"] = "金"; ZHI_WX["酉"] = "金"; ZHI_WX["戌"] = "土"; ZHI_WX["亥"] = "水";
-
-  const WX_SHENG = { "木":"火", "火":"土", "土":"金", "金":"水", "水":"木" }; // 我生
-  const WX_BE_SHENG = { "木":"水", "火":"木", "土":"火", "金":"土", "水":"金" }; // 生我（印星）
-  const WX_KE = { "木":"土", "火":"金", "土":"水", "金":"木", "水":"火" }; // 我克（財星）
-
-  const WX_COLORS = {
-    "木": [
-      { name: "橄欖綠", hex: "#556b2f" },
-      { name: "鼠尾草綠", hex: "#87a96b" },
-      { name: "深森林綠", hex: "#2e5a44" }
-    ],
-    "火": [
-      { name: "酒紅 / 磚紅", hex: "#8b2635" },
-      { name: "暖橘棕", hex: "#c85a32" },
-      { name: "薰衣草紫", hex: "#7e57c2" }
-    ],
-    "土": [
-      { name: "卡其米白", hex: "#d8c8b0" },
-      { name: "大地焦糖棕", hex: "#8d5b3c" },
-      { name: "燕麥淺灰褐", hex: "#b5a99a" }
-    ],
-    "金": [
-      { name: "純淨白", hex: "#f5f5f5" },
-      { name: "香檳金杏", hex: "#e6c994" },
-      { name: "鐵灰 / 銀灰", hex: "#7a8288" }
-    ],
-    "水": [
-      { name: "海軍深藍", hex: "#1f3a60" },
-      { name: "霧霾藍", hex: "#5c7c99" },
-      { name: "曜石黑", hex: "#222426" }
-    ]
-  };
-
-  const WX_CRYSTALS = {
-    "金": ["鈦晶 / 金髮晶", "白水晶 / 白色閃靈鑽", "黑銀鈦"],
-    "木": ["綠幽靈", "綠髮晶", "葡萄石 / 東菱玉"],
-    "水": ["海藍寶 / 拉利瑪", "黑曜石 / 金運石", "藍虎眼石"],
-    "火": ["紫水晶 / 超七", "紅膠花 / 紅兔毛", "粉晶"],
-    "土": ["黃水晶", "黃虎眼石", "茶晶 / 琥珀蜜蠟"]
-  };
-
-  const LIFE_NUMBER_TEXT = {
-    1: "【1 號開創者】獨立果斷、執行力強，具備領袖氣場與開拓精神；建議適時傾聽夥伴意見，避免獨自承擔過多壓力。",
-    2: "【2 號協調者】心思細膩、善解人意，擅長溝通整合與觀察細節；適合建立界線感，減少過度在意他人評價的內耗。",
-    3: "【3 號表達者】創意豐富、樂觀幽默，具備感染力與教學表達天賦；建議聚焦核心目標，讓靈感落地成具體成果。",
-    4: "【4 號建構者】務實穩重、重視秩序與安全感，做事有條理且值得信賴；可適度保留生活彈性，避免過度緊繃。",
-    5: "【5 號自由探索者】反應敏捷、適應力極佳，喜歡嘗試新事物與多元交流；適合透過規律作息與長期專案累積複利。",
-    6: "【6 號照顧者】責任感強、重視家庭與承諾，天生具備教育指導與守護他人的特質；記得先照顧好自己的身心能量。",
-    7: "【7 號真理探索者】邏輯分析力強、喜歡追根究柢，適合專業研究與策略規劃；適度放空與走入人群能帶來好運。",
-    8: "【8 號掌控與顯化者】天生的管理者與實踐家，對數字、資源配置與效率敏銳，能將目標轉化為實質成就；學習適時放鬆更有助長遠格局。",
-    9: "【9 號智慧奉獻者】視野宏觀、富有同理心與理想色彩，能整合跨領域資源幫助他人；留意務實細節可讓計畫更圓滿。"
-  };
-
-  // 1. 初始化今日農民曆
-  function renderTodayAlmanac() {
-    const now = new Date();
-    const solar = Solar.fromDate(now);
-    const lunar = solar.getLunar();
-    const weekDays = ["日","一","二","三","四","五","六"];
-
-    document.getElementById("today-solar").textContent =
-      `國曆 ${solar.getYear()} 年 ${solar.getMonth()} 月 ${solar.getDay()} 日（週${weekDays[solar.getWeek()]}）`;
-    document.getElementById("today-lunar").textContent =
-      `農曆 ${lunar.getYearInGanZhi()}年（${lunar.getYearShengXiao()}）${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`;
-
-    const jieQi = lunar.getPrevJieQi(true);
-    document.getElementById("today-jieqi").textContent = jieQi ? `節氣：${jieQi.getName()}` : "今日黃曆";
-
-    document.getElementById("today-pillars").innerHTML =
-      `日柱：<strong>${lunar.getDayInGanZhi()}</strong><br>月柱：${lunar.getMonthInGanZhi()}`;
-
-    const yi = lunar.getDayYi();
-    const ji = lunar.getDayJi();
-    document.getElementById("today-yi").textContent = yi.length ? yi.join("、") : "諸事平順";
-    document.getElementById("today-ji").textContent = ji.length ? ji.join("、") : "無特殊禁忌";
-
-    // 計算今日十二時辰吉凶
-    const times = lunar.getTimes();
-    const goodHours = [];
-    const seen = new Set();
-    times.forEach(t => {
-      const zhi = t.getZhi();
-      if (!seen.has(zhi) && t.getTianShenLuck() === "吉") {
-        seen.add(zhi);
-        const startH = String(t.getMinHm()).slice(0, 5);
-        goodHours.push(`${zhi}時(${t.getTianShen()})`);
-      }
-    });
-    document.getElementById("today-jishi").textContent =
-      goodHours.length ? goodHours.join("、") : "子時、午時、申時";
-  }
-
-  // 切換國農曆提示
-  document.getElementById("inp-cal-type").addEventListener("change", function() {
-    document.getElementById("leap-wrap").style.display = this.value === "lunar" ? "flex" : "none";
-  });
-
-  // 2. 本機儲存管理（最多 4 人）
-  function getProfiles() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveProfiles(list) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    renderSavedList();
-  }
-
-  function renderSavedList() {
-    const list = getProfiles();
-    const container = document.getElementById("saved-list");
-    document.getElementById("slot-counter").textContent = `已儲存 ${list.length} / ${MAX_PROFILES} 人`;
-
-    if (list.length === 0) {
-      container.innerHTML = `<span style="font-size:0.84rem; color:var(--muted);">尚無儲存名單，輸入後點選「儲存並排盤」即可建立（最多 4 組）。</span>`;
-      return;
-    }
-
-    container.innerHTML = list.map(p => `
-      <div class="profile-chip ${p.id === activeProfileId ? 'active' : ''}" onclick="loadProfile('${p.id}')">
-        <span>${escapeHtml(p.name)}（${p.gender}）</span>
-        <button class="del-btn" title="刪除此筆" onclick="deleteProfile(event, '${p.id}')">✕</button>
-      </div>
-    `).join("");
-  }
-
-  function loadProfile(id) {
-    const list = getProfiles();
-    const p = list.find(item => item.id === id);
-    if (!p) return;
-    activeProfileId = p.id;
-    document.getElementById("inp-name").value = p.name;
-    document.getElementById("inp-gender").value = p.gender;
-    document.getElementById("inp-cal-type").value = p.calType;
-    document.getElementById("inp-date").value = p.dateStr;
-    document.getElementById("inp-hour").value = p.hour;
-    document.getElementById("inp-leap").value = p.isLeap || "0";
-    document.getElementById("leap-wrap").style.display = p.calType === "lunar" ? "flex" : "none";
-    renderSavedList();
-    analyzeCurrent(false);
-  }
-
-  function deleteProfile(e, id) {
-    e.stopPropagation();
-    const list = getProfiles().filter(p => p.id !== id);
-    if (activeProfileId === id) activeProfileId = null;
-    saveProfiles(list);
-  }
-
-  // 3. 核心排盤計算
-  function analyzeCurrent(shouldSave) {
-    const nameInput = document.getElementById("inp-name").value.trim() || "訪客";
-    const gender = document.getElementById("inp-gender").value;
-    const calType = document.getElementById("inp-cal-type").value;
-    const dateStr = document.getElementById("inp-date").value;
-    const hour = parseInt(document.getElementById("inp-hour").value, 10);
-    const isLeap = document.getElementById("inp-leap").value === "1";
-
-    if (!dateStr) {
-      alert("請選擇出生年月日");
-      return;
-    }
-
-    const [y, m, d] = dateStr.split("-").map(Number);
-    let solar, lunar;
-    try {
-      if (calType === "solar") {
-        solar = Solar.fromYmdHms(y, m, d, hour, 30, 0);
-        lunar = solar.getLunar();
-      } else {
-        const monthVal = isLeap ? -Math.abs(m) : Math.abs(m);
-        lunar = Lunar.fromYmdHms(y, monthVal, d, hour, 30, 0);
-        solar = lunar.getSolar();
-      }
-    } catch (err) {
-      alert("日期或農曆閏月無效，請確認後重新輸入。");
-      return;
-    }
-
-    // 處理儲存（限制最多 4 筆）
-    if (shouldSave) {
-      let list = getProfiles();
-      const existingIdx = list.findIndex(p => p.name === nameInput && p.dateStr === dateStr && p.hour === hour);
-      if (existingIdx >= 0) {
-        list[existingIdx] = { id: list[existingIdx].id, name: nameInput, gender, calType, dateStr, hour, isLeap: isLeap ? "1" : "0" };
-        activeProfileId = list[existingIdx].id;
-        saveProfiles(list);
-      } else {
-        if (list.length >= MAX_PROFILES) {
-          alert(`本機最多只能儲存 ${MAX_PROFILES} 個人的生辰八字！請先點選上方名單旁的「✕」刪除一筆後再儲存，或直接點選「立即排盤解說」查看。`);
-          return;
-        }
-        const newId = "p_" + Date.now();
-        list.push({ id: newId, name: nameInput, gender, calType, dateStr, hour, isLeap: isLeap ? "1" : "0" });
-        activeProfileId = newId;
-        saveProfiles(list);
-      }
-    }
-
-    // 計算生命靈數（依國曆年月日）
-    const digits = `${solar.getYear()}${String(solar.getMonth()).padStart(2,"0")}${String(solar.getDay()).padStart(2,"0")}`;
-    let sum = digits.split("").reduce((acc, c) => acc + Number(c), 0);
-    while (sum > 9) {
-      sum = String(sum).split("").reduce((acc, c) => acc + Number(c), 0);
-    }
-
-    // 計算四柱八字與五行
-    const eightChar = lunar.getEightChar();
-    const pillars = [
-      eightChar.getYear(),
-      eightChar.getMonth(),
-      eightChar.getDay(),
-      eightChar.getTime()
-    ];
-    const wxCount = { "金":0, "木":0, "水":0, "火":0, "土":0 };
-    pillars.forEach(gz => {
-      wxCount[GAN_WX[gz[0]]]++;
-      wxCount[ZHI_WX[gz[1]]]++;
-    });
-
-    const dayMaster = eightChar.getDayGan();
-    const dayMasterWx = GAN_WX[dayMaster];
-
-    // 找出最缺與次缺的五行
-    const sortedWx = Object.entries(wxCount).sort((a, b) => a[1] - b[1]);
-    const lackPrimary = sortedWx[0][0];
-    const lackSecondary = sortedWx[1][0];
-
-    // 計算「今日」流日五行與個人專屬幸運色/水晶
-    const todayLunar = Solar.fromDate(new Date()).getLunar();
-    const todayGan = todayLunar.getDayGan();
-    const todayZhi = todayLunar.getDayZhi();
-    const todayWx = GAN_WX[todayGan];
-
-    // 結合「今日天干五行」與「本命最缺五行」決定今日穿搭
-    const topWx = WX_BE_SHENG[todayWx] === lackPrimary ? lackPrimary : lackPrimary;
-    const bottomWx = todayWx === WX_KE[dayMasterWx] ? WX_BE_SHENG[dayMasterWx] : todayWx;
-
-    const topColor = WX_COLORS[topWx][0];
-    const bottomColor = WX_COLORS[bottomWx][2];
-    const dailyCrystal = WX_CRYSTALS[lackPrimary][0];
-    const dailySubCrystal = WX_CRYSTALS[todayWx][0];
-
-    // 渲染結果區塊
-    document.getElementById("result-area").classList.remove("hidden");
-    document.getElementById("res-title-name").textContent = nameInput;
-    document.getElementById("today-luck-elem").textContent = `今日流日：${todayGan}${todayZhi}（屬${todayWx}）`;
-
-    document.getElementById("daily-luck-reason").innerHTML =
-      `您本命日主屬<strong>「${dayMaster}（${dayMasterWx}）」</strong>，命盤最需補強<strong>「${lackPrimary}」</strong>行能量；今日流日為<strong>${todayGan}${todayZhi}（${todayWx}氣當旺）</strong>，建議透過「補${topWx}＋順應今日${bottomWx}氣」的配色平衡磁場：`;
-
-    document.getElementById("luck-top").innerHTML =
-      `<span class="color-swatch" style="background:${topColor.hex}"></span><strong>${topColor.name}</strong>（補本命${topWx}能量）`;
-    document.getElementById("luck-bottom").innerHTML =
-      `<span class="color-swatch" style="background:${bottomColor.hex}"></span><strong>${bottomColor.name}</strong>（穩固今日${bottomWx}氣場）`;
-
-    document.getElementById("luck-daily-crystal").innerHTML =
-      `<span class="crystal-tag">${dailyCrystal}</span><span class="crystal-tag">${dailySubCrystal}</span>`;
-    document.getElementById("luck-hand-tip").textContent =
-      `配戴建議：增益招財型（如鈦晶、綠幽靈）戴左手；防護排濁型（如黑銀鈦、黑曜石）戴右手。`;
-
-    // 渲染生命靈數與五行
-    document.getElementById("life-num-badge").textContent = `主命數 ${sum} 號`;
-    document.getElementById("life-num-desc").textContent = LIFE_NUMBER_TEXT[sum];
-    document.getElementById("bazi-text").textContent = `${pillars.join(" ・ ")}（日主：${dayMaster}${dayMasterWx}）`;
-
-    document.getElementById("wuxing-bars").innerHTML = ["金","木","水","火","土"].map(wx => `
-      <div class="wx-item ${wxCount[wx] === 0 ? 'lack' : ''}">
-        <div class="wx-name">${wx}</div>
-        <div class="wx-count">${wxCount[wx]} 個${wxCount[wx] === 0 ? '（缺）' : ''}</div>
-      </div>
-    `).join("");
-
-    document.getElementById("wuxing-advice").innerHTML =
-      `您的八字五行中，<strong>「${lackPrimary}」</strong>能量最弱（${wxCount[lackPrimary]}個），其次為<strong>「${lackSecondary}」</strong>（${wxCount[lackSecondary]}個）。日常優先補充「${lackPrimary}」屬性礦石能有效補強短板、提升決策與貴人運。`;
-
-    const baseCrystals = [...WX_CRYSTALS[lackPrimary], WX_CRYSTALS[lackSecondary][0]];
-    document.getElementById("base-crystals").innerHTML =
-      baseCrystals.map(c => `<span class="crystal-tag">${c}</span>`).join("");
-
-    // 4. 計算並渲染紫微斗數十二宮盤面
-    renderZiweiBoard(lunar, gender, solar);
-  }
-
-  // 紫微斗數安星與排盤核心演算法
-  function renderZiweiBoard(lunar, gender, solar) {
-    const ZHI = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
-    const GAN = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
-    const PALACE_NAMES = ["命宮","兄弟","夫妻","子女","財帛","疾厄","遷移","交友","官祿","田宅","福德","父母"];
-
-    const lMonth = Math.abs(lunar.getMonth()); // 1~12
-    const lDay = lunar.getDay(); // 1~30
-    const hourZhiIdx = ZHI.indexOf(lunar.getTimeZhi()); // 子=0..亥=11
-
-    // 安命宮：寅起正月，順數至生月，再逆數至生時
-    const mingIdx = (2 + (lMonth - 1) - hourZhiIdx + 24) % 12;
-
-    // 五虎遁求寅宮天干，定命宮天干與五行局
-    const yearGanIdx = GAN.indexOf(lunar.getYearGan());
-    const yinGanIdx = ((yearGanIdx % 5) * 2 + 2) % 10;
-    const mingGanIdx = (yinGanIdx + (mingIdx - 2 + 12) % 12) % 10;
-
-    // 五行局計算（水2、木3、金4、土5、火6）
-    const JU_TABLE = [
-      [2, 6, 3, 5, 4], // 子丑
-      [6, 5, 4, 3, 2], // 寅卯
-      [3, 2, 5, 4, 6], // 辰巳
-      [2, 6, 3, 5, 4], // 午未
-      [6, 5, 4, 3, 2], // 申酉
-      [3, 2, 5, 4, 6]  // 戌亥
-    ];
-    const juNum = JU_TABLE[Math.floor(mingIdx / 2)][Math.floor(mingGanIdx / 2)];
-    const juNameMap = { 2:"水二局", 3:"木三局", 4:"金四局", 5:"土五局", 6:"火六局" };
-
-    // 起紫微星位置
-    let ziweiIdx = 2;
-    const rem = lDay % juNum;
-    if (rem === 0) {
-      ziweiIdx = (2 + (lDay / juNum) - 1) % 12;
-    } else {
-      const add = juNum - rem;
-      const q = (lDay + add) / juNum;
-      const base = (2 + q - 1) % 12;
-      ziweiIdx = (add % 2 === 1) ? (base - add + 24) % 12 : (base + add) % 12;
-    }
-
-    // 安紫微星系（逆行）
-    const stars = Array.from({ length: 12 }, () => []);
-    const addStar = (idx, name) => stars[(idx + 24) % 12].push(name);
-    addStar(ziweiIdx, "紫微");
-    addStar(ziweiIdx - 1, "天機");
-    addStar(ziweiIdx - 3, "太陽");
-    addStar(ziweiIdx - 4, "武曲");
-    addStar(ziweiIdx - 5, "天同");
-    addStar(ziweiIdx - 8, "廉貞");
-
-    // 安天府星系（寅申對宮起天府，順行）
-    const tianfuIdx = (4 - ziweiIdx + 24) % 12;
-    addStar(tianfuIdx, "天府");
-    addStar(tianfuIdx + 1, "太陰");
-    addStar(tianfuIdx + 2, "貪狼");
-    addStar(tianfuIdx + 3, "巨門");
-    addStar(tianfuIdx + 4, "天相");
-    addStar(tianfuIdx + 5, "天梁");
-    addStar(tianfuIdx + 6, "七殺");
-    addStar(tianfuIdx + 10, "破軍");
-
-    // 取得命宮、官祿宮、財帛宮主星摘要
-    const mingStars = stars[mingIdx].length ? stars[mingIdx] : stars[(mingIdx + 6) % 12].map(s => s + "(借)");
-    const guanIdx = (mingIdx + 4) % 12;
-    const caiIdx = (mingIdx + 8) % 12;
-    const guanStars = stars[guanIdx].length ? stars[guanIdx] : stars[(guanIdx + 6) % 12].map(s => s + "(借)");
-    const caiStars = stars[caiIdx].length ? stars[caiIdx] : stars[(caiIdx + 6) % 12].map(s => s + "(借)");
-
-    document.getElementById("zw-ming-badge").textContent = `命宮：${mingStars.join("、")}`;
-    document.getElementById("zw-summary").innerHTML =
-      `您的紫微五行局為<strong>「${juNameMap[juNum]}」</strong>，命宮落於<strong>${ZHI[mingIdx]}宮</strong>，主星為<strong>【${mingStars.join("、")}】</strong>；事業官祿宮主星為【${guanStars.join("、")}】，財帛宮主星為【${caiStars.join("、")}】。`;
-
-    // 標準紫微十二宮方盤排列順序（巳 午 未 申 / 辰 [中宮] 酉 / 卯 [中宮] 戌 / 寅 丑 子 亥）
-    const GRID_ORDER = [5, 6, 7, 8, 4, -1, 9, 3, -2, 10, 2, 1, 0, 11];
-    let boardHtml = "";
-
-    GRID_ORDER.forEach(zhiIdx => {
-      if (zhiIdx === -1) {
-        boardHtml += `
-          <div class="center-box">
-            <div style="font-weight:700; color:var(--primary); font-size:0.95rem; margin-bottom:4px;">
-              ${escapeHtml(document.getElementById("inp-name").value.trim() || "命主")}（${gender}・${juNameMap[juNum]}）
-            </div>
-            <div>國曆：${solar.getYear()}/${solar.getMonth()}/${solar.getDay()}</div>
-            <div>農曆：${lunar.getYearInGanZhi()}年 ${lunar.getMonthInChinese()}月${lunar.getDayInChinese()} ${lunar.getTimeZhi()}時</div>
-            <div style="margin-top:4px; color:var(--accent); font-weight:600;">命宮主星：${mingStars.join("、")}</div>
-          </div>
-        `;
-        return;
-      }
-      if (zhiIdx === -2) return; // 已被 center-box 跨兩列佔用
-
-      const pOffset = (mingIdx - zhiIdx + 12) % 12;
-      const pName = PALACE_NAMES[pOffset];
-      const pGan = GAN[(yinGanIdx + (zhiIdx - 2 + 12) % 12) % 10];
-      const starList = stars[zhiIdx].length ? stars[zhiIdx].join("<br>") : "<span style='color:#aaa;font-weight:400;'>（空宮）</span>";
-
-      boardHtml += `
-        <div class="palace ${pOffset === 0 ? 'ming' : ''}">
-          <div class="palace-stars">${starList}</div>
-          <div class="palace-foot">
-            <strong>${pName}</strong>
-            <span>${pGan}${ZHI[zhiIdx]}</span>
-          </div>
-        </div>
-      `;
-    });
-
-    document.getElementById("ziwei-board").innerHTML = boardHtml;
-  }
-
-  function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-  }
-
-  // 頁面啟動初始化
-  renderTodayAlmanac();
-  renderSavedList();
-  const saved = getProfiles();
-  if (saved.length > 0) {
-    loadProfile(saved[0].id);
-  }
-</script>
-</body>
-</html>
+        <div class="lunar-date" id="today-lunar
