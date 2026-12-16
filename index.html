@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>每日黃曆・八字穿搭・紫微斗數與生命靈數</title>
+  <title>每日黃曆・八字穿搭・紫微斗數・生命靈數與塔羅</title>
   <script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.6.12/lunar.js"></script>
   <style>
     :root {
@@ -62,6 +62,11 @@
       background: #f5e6c4;
       color: #6b4c00;
       border-color: #d4af37;
+    }
+    .badge.purple {
+      background: #f3e8ff;
+      color: #581c87;
+      border-color: #d8b4fe;
     }
     .grid-2 {
       display: grid;
@@ -153,6 +158,16 @@
       font-weight: 600;
       cursor: pointer;
     }
+    button.tarot-btn {
+      background: #6b21a8;
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
     button.danger {
       background: #fff0f0;
       color: #b71c1c;
@@ -211,6 +226,38 @@
       color: #0d47a1;
       border: 1px solid #bbdefb;
     }
+
+    /* 塔羅牌區塊 */
+    .tarot-panel {
+      background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+      border: 1px solid #d8b4fe;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 8px;
+    }
+    .tarot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .tarot-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #581c87;
+    }
+    .tarot-pos {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .tarot-pos.upright { background: #dcfce7; color: #166534; }
+    .tarot-pos.reversed { background: #fee2e2; color: #991b1b; }
 
     /* 紫微斗數盤面 */
     .zw-grid {
@@ -325,10 +372,13 @@
     <!-- 3. 今日幸運穿搭與水晶（方案一：上衣隨流日、鞋子補強） -->
     <div class="card highlight" id="luckyCard"></div>
 
-    <!-- 4. 八字五行與生命靈數 -->
+    <!-- 4. 每日塔羅牌運勢 -->
+    <div class="card" id="tarotCard"></div>
+
+    <!-- 5. 八字五行與生命靈數 -->
     <div class="card" id="baziLifeCard"></div>
 
-    <!-- 5. 紫微斗數命盤與今日運勢建議 -->
+    <!-- 6. 紫微斗數命盤與今日運勢建議 -->
     <div class="card" id="ziweiCard"></div>
   </div>
 
@@ -336,8 +386,8 @@
     const STORAGE_KEY = 'daily_fortune_profiles_v2';
     let currentDateStr = '';
     let activeProfileId = null;
+    let extraTarotOffset = 0;
 
-    // 預設資料（首次開啟帶入，不自動覆蓋使用者已存資料）
     const DEFAULT_USER = {
       id: 'default_1',
       name: '許修文',
@@ -416,6 +466,32 @@
       '土': ['黃水晶', '虎眼石', '琥珀 / 蜜蠟']
     };
 
+    // 22張大阿爾克那塔羅牌資料庫
+    const TAROT_CARDS = [
+      { num: '0', name: '愚者 (The Fool)', upright: '新的開始、保持好奇心、勇敢嘗試新點子，放輕鬆反而會有意外收穫。', reversed: '避免一時衝動下決定，出門或簽約前多檢查細節與行程。' },
+      { num: 'I', name: '魔術師 (The Magician)', upright: '資源與靈感俱足，適合主動溝通、教學分享與啟動新計畫，執行力極佳。', reversed: '想法很多但容易分心，今日宜聚焦在最重要的一兩件事上。' },
+      { num: 'II', name: '女祭司 (The High Priestess)', upright: '直覺敏銳、適合靜心觀察與深度思考，不急著表態反而能看清全貌。', reversed: '別把情緒悶在心裡，適度與信任的人聊聊或出門散步轉換心情。' },
+      { num: 'III', name: '皇后 (The Empress)', upright: '豐盛與和諧的一天，適合陪伴家人、享受美食，工作上也有溫和穩定的成果。', reversed: '別過度操心身邊人的事，先照顧好自己的作息與體力。' },
+      { num: 'IV', name: '皇帝 (The Emperor)', upright: '掌控力與紀律強，適合制定規則、整理進度與處理重要決策，展現專業權威。', reversed: '與家人或同事溝通時放軟語氣，避免太堅持己見造成無謂摩擦。' },
+      { num: 'V', name: '教皇 (The Hierophant)', upright: '按部就班、傳承經驗最有利，適合教學指導、請教前輩或遵循既有制度。', reversed: '遇到卡關時不妨跳脫傳統框架，用更靈活的方式解決問題。' },
+      { num: 'VI', name: '戀人 (The Lovers)', upright: '合作默契佳、人際互動愉快，適合洽談合作或與伴侶共度輕鬆時光。', reversed: '面臨二選一的抉擇時別急著拍板，先釐清自己最在意的優先順序。' },
+      { num: 'VII', name: '戰車 (The Chariot)', upright: '行動力與意志力十足，鎖定目標全力推進就能突破瓶頸，適合外出奔走。', reversed: '節奏過快容易疲勞，注意交通行車安全，適時踩煞車調整步調。' },
+      { num: 'VIII', name: '力量 (Strength)', upright: '以柔克剛、耐心十足，面對難題或棘手溝通時能用沉穩氣度化解。', reversed: '對自己要求別太嚴苛，適度運動流汗能有效釋放內在壓力。' },
+      { num: 'IX', name: '隱者 (The Hermit)', upright: '適合獨處複盤、研究專業知識或整理投資思路，靜下來會找到關鍵答案。', reversed: '別過度鑽牛角尖，適時走出書房與外界互動能帶來新靈感。' },
+      { num: 'X', name: '命運之輪 (Wheel of Fortune)', upright: '順勢而為的好時機，容易遇到意想不到的好消息或貴人助攻，把握當下機會。', reversed: '遇到計畫臨時變動時保持平常心，順應變化調整做法即可。' },
+      { num: 'XI', name: '正義 (Justice)', upright: '客觀理性、條理分明，適合核對帳目、處理合約文書與做出公平判斷。', reversed: '看事情別只看表面，做財務或工作決策前多方查證數據。' },
+      { num: 'XII', name: '倒吊人 (The Hanged Man)', upright: '換個角度看事情會有新領悟，暫時放慢腳步、沈澱思考比盲目衝刺更有價值。', reversed: '別在無謂的瑣事上消耗時間，該果斷放手或轉向時就別猶豫。' },
+      { num: 'XIII', name: '死神 (Death)', upright: '適合斷捨離與汰舊換新，結束舊習慣或清理雜物後，新的好運很快會進來。', reversed: '對於該調整的作息或工作方式別再拖延，跨出第一步就會輕鬆許多。' },
+      { num: 'XIV', name: '節制 (Temperance)', upright: '平衡與協調度極佳，工作與生活節奏恰到好處，溝通協商都能找到雙贏方案。', reversed: '飲食與作息注意均衡，避免熬夜或過度勞累影響隔天精神。' },
+      { num: 'XV', name: '惡魔 (The Devil)', upright: '對目標有強烈企圖心與專注力，適合衝刺業績或深入研究感興趣的領域。', reversed: '警惕衝動消費或過度緊繃的執念，適度放鬆才能走得更長遠。' },
+      { num: 'XVI', name: '高塔 (The Tower)', upright: '打破舊有盲點的契機，突如其來的提醒反而能幫你避開更大的風險。', reversed: '提前檢查設備、行程與文件備份，未雨綢繆就能穩住陣腳。' },
+      { num: 'XVII', name: '星星 (The Star)', upright: '充滿希望與靈感的一天，心情開朗、人緣佳，適合規劃中長期藍圖與自我充電。', reversed: '對自己多一點信心，目前的累積都在往好的方向發展，不必急於一時。' },
+      { num: 'XVIII', name: '月亮 (The Moon)', upright: '感受力細膩，適合創作、發想點子，但做重大決定前宜多等一天讓資訊更明朗。', reversed: '迷霧逐漸散去，原本擔心的事情會慢慢水落石出，放心按計畫前進。' },
+      { num: 'XIX', name: '太陽 (The Sun)', upright: '能量明亮正向！事業、財運與家庭氣氛都很順暢，適合展現活力與成就。', reversed: '整體運勢依然不錯，只是注意別把行程排得太滿，留點休息空檔。' },
+      { num: 'XX', name: '審判 (Judgement)', upright: '過去的努力迎來肯定與回報，適合總結階段性成果、做出關鍵升級決定。', reversed: '別過度在意他人的評價，相信自己的專業判斷與經驗即可。' },
+      { num: 'XXI', name: '世界 (The World)', upright: '圓滿達成階段目標，事務推進順利，適合收尾專案並規劃下一階段新挑戰。', reversed: '距離完成只差最後一步，把細節收尾做好就能漂亮過關。' }
+    ];
+
     const LIFE_PATH_DESC = {
       1: '【開創者】獨立自主、領導力強，適合設定新目標並主動出擊。',
       2: '【協調者】細膩體貼、擅長合作與溝通，適合傾聽與整合資源。',
@@ -428,7 +504,6 @@
       9: '【理想家】具包容力與同理心，適合總結經驗、幫助他人與整合大局。'
     };
 
-    // 紫微斗數十二宮位與流日運勢建議
     const PALACE_NAMES = ['命宮','兄弟宮','夫妻宮','子女宮','財帛宮','疾厄宮','遷移宮','僕役宮','官祿宮','田宅宮','福德宮','父母宮'];
     const DAILY_PALACE_ADVICE = {
       '命宮': { focus: '自我能量與決斷力高漲', tip: '今日主導權在自己手上，適合處理重要事務、定調計畫，展現自信但避免過度強勢。' },
@@ -479,6 +554,7 @@
         addBtn.textContent = '+ 新增成員';
         addBtn.onclick = () => {
           activeProfileId = 'new';
+          extraTarotOffset = 0;
           document.getElementById('inputName').value = '';
           document.getElementById('inputGender').value = '男';
           document.getElementById('inputDate').value = '1990-01-01';
@@ -494,6 +570,7 @@
       const profiles = getProfiles();
       const found = profiles.find(p => p.id === id) || profiles[0];
       activeProfileId = found.id;
+      extraTarotOffset = 0;
       document.getElementById('inputName').value = found.name;
       document.getElementById('inputGender').value = found.gender;
       document.getElementById('inputDate').value = found.date;
@@ -538,7 +615,11 @@
       selectProfile(profiles[0].id);
     }
 
-    // 渲染今日黃曆
+    function drawAnotherTarot() {
+      extraTarotOffset += Math.floor(Math.random() * 21) + 1;
+      calculateAndRender();
+    }
+
     function renderAlmanac(now) {
       const solar = Solar.fromDate(now);
       const lunar = solar.getLunar();
@@ -559,26 +640,21 @@
       `;
     }
 
-    // 簡易紫微斗數安星與流日宮位推算
     function buildZiWeiChart(lunar, gender, todayDayZhi) {
       const lunarMonth = Math.abs(lunar.getMonth());
       const lunarDay = lunar.getDay();
       const timeZhi = lunar.getTimeZhi();
       const timeIdx = ZHI_LIST.indexOf(timeZhi);
 
-      // 命宮地支（寅起正月，順數生月，逆數生時）
       const mingIdx = (2 + (lunarMonth - 1) - timeIdx + 24) % 12;
-      // 身宮地支（寅起正月，順數生月，順數生時）
       const shenIdx = (2 + (lunarMonth - 1) + timeIdx) % 12;
 
-      // 五虎遁起寅首天干，推算命宮天干定五行局
       const yearGan = lunar.getYearGan();
       const yinGanMap = { '甲':'丙','己':'丙','乙':'戊','庚':'戊','丙':'庚','辛':'庚','丁':'壬','壬':'壬','戊':'甲','癸':'甲' };
       const ganList = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
       const yinGanIdx = ganList.indexOf(yinGanMap[yearGan]);
       const mingGan = ganList[(yinGanIdx + (mingIdx - 2 + 12) % 12) % 10];
 
-      // 簡化五行局數（2水、3木、4金、5土、6火）
       const juMap = {
         '甲子':4,'乙丑':4,'丙寅':6,'丁卯':6,'戊辰':3,'己巳':3,'庚午':5,'辛未':5,'壬申':4,'癸酉':4,
         '甲戌':6,'乙亥':6,'丙子':2,'丁丑':2,'戊寅':5,'己卯':5,'庚辰':4,'辛巳':4,'壬午':3,'癸未':3,
@@ -590,7 +666,6 @@
       const ju = juMap[mingGan + ZHI_LIST[mingIdx]] || 4;
       const juName = { 2:'水二局', 3:'木三局', 4:'金四局', 5:'土五局', 6:'火六局' }[ju];
 
-      // 安紫微星位置
       let q = Math.ceil(lunarDay / ju);
       let diff = q * ju - lunarDay;
       let ziweiIdx;
@@ -599,7 +674,6 @@
       } else {
         ziweiIdx = (2 + q - 1 + diff) % 12;
       }
-      // 天府與紫微相對寅申斜對
       const tianfuIdx = (4 - ziweiIdx + 12) % 12;
 
       const cells = Array.from({ length: 12 }, (_, i) => ({
@@ -612,14 +686,12 @@
       }));
 
       const addStar = (idx, name) => cells[(idx + 12) % 12].stars.push(name);
-      // 紫微星系（逆布）
       addStar(ziweiIdx, '紫微');
       addStar(ziweiIdx - 1, '天機');
       addStar(ziweiIdx - 3, '太陽');
       addStar(ziweiIdx - 4, '武曲');
       addStar(ziweiIdx - 5, '天同');
       addStar(ziweiIdx - 8, '廉貞');
-      // 天府星系（順布）
       addStar(tianfuIdx, '天府');
       addStar(tianfuIdx + 1, '太陰');
       addStar(tianfuIdx + 2, '貪狼');
@@ -644,7 +716,6 @@
       const birthLunar = birthSolar.getLunar();
       const bazi = birthLunar.getEightChar();
 
-      // 計算八字五行比例
       const pillars = [bazi.getYear(), bazi.getMonth(), bazi.getDay(), bazi.getTime()];
       const wxCount = { '金':0, '木':0, '水':0, '火':0, '土':0 };
       pillars.forEach(p => {
@@ -654,12 +725,9 @@
 
       const dayMaster = bazi.getDayGan();
       const dayMasterWx = GAN_WX[dayMaster];
-
-      // 找出命盤最弱（最缺）的五行作為本命補強重點
       const sortedWx = Object.entries(wxCount).sort((a, b) => a[1] - b[1]);
       const lackWx = sortedWx[0][0];
 
-      // 今日流日資訊
       const now = new Date();
       const todayLunar = Solar.fromDate(now).getLunar();
       const todayDayGanZhi = todayLunar.getDayInGanZhi();
@@ -667,16 +735,14 @@
       const todayDayZhi = todayDayGanZhi[1];
       const daySeed = now.getDate();
 
-      // 方案一：上衣隨今日流日五行輪替
+      // 方案一穿搭
       const topOptions = TOP_BY_DAY_WX[todayDayWx];
       const chosenTop = topOptions[daySeed % topOptions.length];
       const chosenBottom = BOTTOM_BY_DAY_WX[todayDayWx];
-
-      // 鞋子補強：針對本命最缺五行（lackWx）做補強
       const shoeOptions = SHOE_BY_LACK_WX[lackWx];
       const chosenShoe = shoeOptions[daySeed % shoeOptions.length];
 
-      // 水晶搭配：本命補強水晶 + 今日流日最適合水晶
+      // 水晶雙軌
       const natalCrystals = CRYSTAL_BY_WX[lackWx];
       const dailyCrystals = CRYSTAL_BY_WX[todayDayWx];
 
@@ -718,7 +784,34 @@
         </div>
       `;
 
-      // 計算生命靈數
+      // 每日塔羅牌運勢計算（依姓名+生日+今日日期產生專屬定牌）
+      const seedStr = `${name}_${dateStr}_${now.getFullYear()}${now.getMonth()+1}${now.getDate()}`;
+      let hash = 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        hash = (hash * 31 + seedStr.charCodeAt(i)) % 100000;
+      }
+      const cardIndex = (hash + extraTarotOffset) % TAROT_CARDS.length;
+      const isReversed = ((hash + extraTarotOffset) % 3 === 0);
+      const tarot = TAROT_CARDS[cardIndex];
+      const tarotLabel = extraTarotOffset === 0 ? '今日專屬主運牌' : '額外指引牌';
+
+      document.getElementById('tarotCard').innerHTML = `
+        <h2>🎴 每日塔羅牌運勢指引 <span class="badge purple">${tarotLabel}</span></h2>
+        <div class="tarot-panel">
+          <div class="tarot-header">
+            <div>
+              <span class="tarot-title">${tarot.num}. ${tarot.name}</span>
+              <span class="tarot-pos ${isReversed ? 'reversed' : 'upright'}">${isReversed ? '逆位' : '正位'}</span>
+            </div>
+            <button class="tarot-btn" onclick="drawAnotherTarot()">🔄 再抽一張指引</button>
+          </div>
+          <p style="margin:6px 0 0 0; font-size:0.93rem;">
+            <strong>今日牌面啟示：</strong>${isReversed ? tarot.reversed : tarot.upright}
+          </p>
+        </div>
+      `;
+
+      // 生命靈數
       const digits = `${y}${String(m).padStart(2,'0')}${String(d).padStart(2,'0')}`.split('').map(Number);
       let sum = digits.reduce((a, b) => a + b, 0);
       while (sum > 9) {
@@ -740,7 +833,6 @@
 
       // 紫微斗數命盤與今日流日運勢建議
       const zw = buildZiWeiChart(birthLunar, gender, todayDayZhi);
-      // 傳統命盤四方格排列順序（地支索引）
       const layoutOrder = [5, 6, 7, 8, 4, -1, -1, 9, 3, -1, -1, 10, 2, 1, 0, 11];
       let gridHtml = '';
       let centerInserted = false;
@@ -788,12 +880,12 @@
       `;
     }
 
-    // 跨日自動偵測更新
     function checkDateChange() {
       const now = new Date();
       const todayStr = `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`;
       if (todayStr !== currentDateStr) {
         currentDateStr = todayStr;
+        extraTarotOffset = 0;
         renderAlmanac(now);
         calculateAndRender();
       }
